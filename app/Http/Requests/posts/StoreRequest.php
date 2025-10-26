@@ -25,8 +25,10 @@ class StoreRequest extends FormRequest
             'title' => 'required|max:255',
             'content' => 'required',
             'image' => 'nullable|string',
-            'category_id' => 'required|exists:categories,id', // Проверка, что категория существует
-            'tags' => ''
+            'category' => 'required',
+//            'category_id' => 'required|exists:categories,id', // Проверка, что категория существует
+            'tags' => '',
+            'tags.*.title' => '',
         ];
     }
 }

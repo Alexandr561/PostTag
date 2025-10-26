@@ -9,15 +9,18 @@ use App\Http\Requests\posts\UpdateRequest;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
-use Illuminate\Http\Request;
+
 
 class PostController extends BaseController
 {
     public function index(FilterRequest $request)
-    {   $categories = Category::all();
+    {
+        $categories = Category::all();
         $data = $request->validated();
         $filter = app()->make(PostFilter::class, ['queryParams' => array_filter($data)]);
         $posts = Post::filter($filter)->paginate(3);
+
+        // Для Web запросов
         return view('post.index', [
             'posts' => $posts,
             'categories' => $categories,
@@ -40,11 +43,9 @@ class PostController extends BaseController
     public function store(StoreRequest $request)
     {
 //        $this->authorize('create', Post::class);
-
         $data = $request->validated();
-
         $this->service->store($data);
-//        return new PostResource($post);
+
         return redirect()->route('posts.index');
     }
 
@@ -76,7 +77,6 @@ class PostController extends BaseController
         $this->service->update($post, $data);
 
         return redirect()->route('posts.show', $post->id);
-//        return redirect()->route('post.index');
     }
 
     public function destroy(Post $post)

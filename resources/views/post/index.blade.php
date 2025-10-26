@@ -10,14 +10,6 @@
             </div>
         </a>
     @endforeach
-<p>Работает??????</p>
-
-    {{--    @foreach($posts as $post)--}}
-    {{--        <div>--}}
-    {{--            <h3>{{ $post->title }}</h3>--}}
-    {{--            <p>Категория: {{ $post->category->name }}</p>--}}
-    {{--        </div>--}}
-    {{--    @endforeach--}}
 
 {{--    @can('create', \App\Models\Post::class)--}}
         <div class="mt-4">

@@ -18,6 +18,11 @@
 
 <div class="container">
     <h1 class="mt-5 mb-4 text-center">@yield('title')</h1>
+    <div class="mt-4">
+        <a href="{{ route('welcome') }}" class="btn btn-secondary">
+            на главную
+        </a>
+    </div>
     @yield('contentSection')
 </div>
 
