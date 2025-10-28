@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Log;
 use App\Http\Requests\posts\StoreRequest;
 use App\Http\Requests\posts\UpdateRequest;
 use App\Http\Resources\Post\PostResource;
@@ -41,24 +42,20 @@ class PostControllerAPI extends Controller
 
         try {
             $data = $request->validated();
-            // Извлекаем теги
+            // Извлекаем теги или пустой массив
             $tags = $data['tags'] ?? [];
-            $category = $data['category'] ?? [];
+            // Удаляем теги из основного массива данных
+            unset($data['tags']);
 
-            // 3. ОЧИСТКА ДАННЫХ: Удаляем отношения из основного массива
-            unset($data['tags'], $data['category']);
-
-            // 4. ПОДГОТОВКА ОТНОШЕНИЙ: Преобразуем в ID для БД
-            $data['category_id'] = $this->getCategoryId($category); // Создает или находит категорию
-            $tagIds = $this->getTagIds($tags);                     // Создает или находит теги
-
-            // Создаем пост
+            // Создаем пост Привязываем теги
             $post = Post::create($data);
-            $post->tags()->attach($tagIds);
-
+            if (!empty($tags)) {
+                $post->tags()->attach($tags);
+            }
             // Загружаем отношения
             $post->load('tags', 'category');
 
+            //  ВСЕ операции подтверждаются в БД
             DB::commit();
 
             // Вернуть ресурс созданного поста
@@ -66,26 +63,17 @@ class PostControllerAPI extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-           dd($e->getMessage());
+            // Логируем ошибку
+            Log::error('Post creation failed: ' . $e->getMessage());
+
+            // Возвращаем ошибку клиенту
+            return response()->json([
+                'message' => 'Failed to create post',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+            ], 500);
         }
-
     }
 
-    private function getCategoryId($item)
-    {
-        $category = !isset($item['id']) ? Category::create($item) : Category::find($item['id']);
-        return $category->id;
-    }
-
-    private function getTagIds($tags)
-    {
-        $tagIds = [];
-        foreach ($tags as $tag) {
-            $tag = !isset($tag['id']) ? Tag::create($tag) : Tag::find($tag['id']);
-            $tagIds[] = $tag->id;
-        }
-        return $tagIds;
-    }
 
     public function update(UpdateRequest $request, Post $post)
     {
