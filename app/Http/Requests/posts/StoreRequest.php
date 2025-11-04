@@ -29,4 +29,15 @@ class StoreRequest extends FormRequest
             'tags' => '',
         ];
     }
+//    кастомные ошибки по желанию
+//    public function messages(): array
+//    {
+//        return [
+//            'title.required' => 'Поле "Заголовок" обязательно для заполнения',
+//            'title.max' => 'Заголовок не может быть длиннее 255 символов',
+//            'content.required' => 'Поле "Содержание" обязательно для заполнения',
+//            'category_id.required' => 'Необходимо выбрать категорию',
+//            'category_id.exists' => 'Выбранная категория не существует',
+//        ];
+//    }
 }
